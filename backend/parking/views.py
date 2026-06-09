@@ -91,6 +91,7 @@ class RegisterEntryView(APIView):
         foto = request.data.get('foto')
         entrada = request.data.get('entrada')
         plate = request.data.get('placa')
+        spot_number = request.data.get('vaga')
 
         if not foto:
             return Response(
@@ -111,6 +112,20 @@ class RegisterEntryView(APIView):
             except Veiculo.DoesNotExist:
                 pass
 
+        spot = None
+        if spot_number:
+            try:
+                spot = ParkingSpot.objects.get(number=spot_number)
+                if spot.status == 'occupied':
+                    return Response(
+                        {'error': 'Vaga já está ocupada.'},
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
+                spot.status = 'occupied'
+                spot.save()
+            except ParkingSpot.DoesNotExist:
+                pass
+
         entry_time = timezone.now()
         if entrada:
             parsed = parse_datetime(entrada)
@@ -123,6 +138,7 @@ class RegisterEntryView(APIView):
             entry_time=entry_time,
             operador=operador,
             veiculo=veiculo,
+            spot=spot,
         )
 
         return Response(
