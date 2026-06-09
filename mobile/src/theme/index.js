@@ -1,0 +1,38 @@
+export const theme = {
+  colors: {
+    primary: '#0066CC',
+    primaryDark: '#024585',
+    background: '#112239',
+    surface: '#1a3a5c',
+    surfaceLight: '#1e4068',
+    border: '#1e4a7a',
+    text: '#ffffff',
+    textSecondary: '#8ab4d4',
+    error: '#FF4D4D',
+    warning: '#FFB830',
+    success: '#0066CC',
+    occupied: '#FF4D4D',
+    free: '#0066CC',
+  },
+  spacing: {
+    xs: '4px',
+    sm: '8px',
+    md: '16px',
+    lg: '24px',
+    xl: '32px',
+  },
+  borderRadius: {
+    sm: '8px',
+    md: '12px',
+    lg: '16px',
+    full: '999px',
+  },
+  fontSize: {
+    xs: '11px',
+    sm: '13px',
+    md: '15px',
+    lg: '18px',
+    xl: '22px',
+    xxl: '28px',
+  },
+};
