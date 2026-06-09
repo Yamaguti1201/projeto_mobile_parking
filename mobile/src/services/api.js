@@ -1,7 +1,7 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const API_URL = 'http://192.168.15.6:8000/api';; // Android Emulator
+const API_URL = 'http://192.168.15.8:8000/api';; // Android Emulator
 // const API_URL = 'http://localhost:8000/api'; // iOS Simulator
 // const API_URL = 'http://SEU_IP:8000/api';   // Dispositivo físico
 

@@ -1,4 +1,4 @@
-# 🚗 ParkSystem UGB
+# ParkSystem UGB
 ### Sistema Inteligente de Gestão de Estacionamento com Visão Computacional
 
 ---
@@ -9,7 +9,7 @@ O **ParkSystem UGB** é um aplicativo mobile desenvolvido em React Native que co
 
 ---
 
-## 🛠️ Stack Tecnológica
+## Stack Tecnológica
 
 ### Mobile
 - React Native + Expo SDK 54
@@ -33,7 +33,7 @@ O **ParkSystem UGB** é um aplicativo mobile desenvolvido em React Native que co
 
 ---
 
-## 📁 Estrutura do Projeto
+## Estrutura do Projeto
 
 ```
 parking-system/
@@ -75,7 +75,7 @@ parking-system/
 
 ---
 
-## ⚙️ Como Executar
+## Como Executar
 
 ### Pré-requisitos
 - Python 3.10+
@@ -134,9 +134,9 @@ exit()
 
 ```bash
 # Inicie o servidor
-python manage.py runserver 0.0.0.0:8000
+python manage.py runserver 0.0.0.0:8000 
 ```
-
+<!-- lembre de trocar o ip em \mobile\src\services\api.js-->
 ---
 
 ### 2. Mobile
@@ -162,7 +162,7 @@ Escaneie o QR Code com o **Expo Go** no celular.
 
 ---
 
-## 🔌 Endpoints da API
+## Endpoints da API
 
 | Método | Endpoint | Descrição |
 |--------|----------|-----------|
@@ -222,7 +222,7 @@ Acesse o Swagger em: `http://localhost:8000/swagger/`
 
 ---
 
-## ✅ Funcionalidades
+## Funcionalidades
 
 - [x] Autenticação com JWT
 - [x] Logout
@@ -239,6 +239,6 @@ Acesse o Swagger em: `http://localhost:8000/swagger/`
 
 ---
 
-## 👥 Autores
+## Autores
 
-Desenvolvido para a disciplina de **Desenvolvimento Mobile — UGB**
+Desenvolvido para a disciplina de **Desenvolvimento Mobile — UGB** Joao Pedro Yamaguti da Silva
