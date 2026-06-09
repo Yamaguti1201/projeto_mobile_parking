@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import ParkingSpot, ParkingRecord, Operador
+from .models import ParkingSpot, ParkingRecord, Operador, Veiculo
 
 
 class OperadorSerializer(serializers.ModelSerializer):
@@ -11,6 +11,12 @@ class OperadorSerializer(serializers.ModelSerializer):
         fields = ['id', 'username', 'full_name', 'matricula']
 
 
+class VeiculoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Veiculo
+        fields = ['id', 'placa', 'nome_dono', 'matricula', 'observacoes', 'created_at']
+
+
 class ParkingSpotSerializer(serializers.ModelSerializer):
     class Meta:
         model = ParkingSpot
@@ -20,13 +26,15 @@ class ParkingSpotSerializer(serializers.ModelSerializer):
 class ParkingRecordSerializer(serializers.ModelSerializer):
     spot_number = serializers.CharField(source='spot.number', read_only=True)
     operador_nome = serializers.SerializerMethodField()
+    veiculo_info = VeiculoSerializer(source='veiculo', read_only=True)
 
     class Meta:
         model = ParkingRecord
         fields = [
             'id', 'spot', 'spot_number', 'plate', 'foto',
             'entry_time', 'exit_time', 'total_amount',
-            'hourly_rate', 'is_active', 'operador', 'operador_nome'
+            'hourly_rate', 'is_active', 'operador', 'operador_nome',
+            'veiculo', 'veiculo_info'
         ]
 
     def get_operador_nome(self, obj):
@@ -38,6 +46,7 @@ class ParkingRecordSerializer(serializers.ModelSerializer):
 class HistoricoSerializer(serializers.ModelSerializer):
     colaborador = serializers.SerializerMethodField()
     permanencia = serializers.SerializerMethodField()
+    veiculo_info = VeiculoSerializer(source='veiculo', read_only=True)
 
     class Meta:
         model = ParkingRecord
@@ -45,7 +54,7 @@ class HistoricoSerializer(serializers.ModelSerializer):
             'id', 'plate', 'foto',
             'entry_time', 'exit_time',
             'permanencia', 'total_amount',
-            'is_active', 'colaborador'
+            'is_active', 'colaborador', 'veiculo_info'
         ]
 
     def get_colaborador(self, obj):

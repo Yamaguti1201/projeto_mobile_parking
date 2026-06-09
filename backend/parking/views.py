@@ -4,8 +4,11 @@ from decimal import Decimal
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from .models import ParkingSpot, ParkingRecord, Operador
-from .serializers import ParkingSpotSerializer, ParkingRecordSerializer, HistoricoSerializer
+from .models import ParkingSpot, ParkingRecord, Operador, Veiculo
+from .serializers import (
+    ParkingSpotSerializer, ParkingRecordSerializer,
+    HistoricoSerializer, VeiculoSerializer
+)
 
 
 class ParkingSpotListView(generics.ListAPIView):
@@ -16,6 +19,71 @@ class ParkingSpotListView(generics.ListAPIView):
 class ParkingSpotDetailView(generics.RetrieveAPIView):
     queryset = ParkingSpot.objects.all()
     serializer_class = ParkingSpotSerializer
+
+
+class VeiculoListCreateView(APIView):
+    def get(self, request):
+        placa = request.query_params.get('placa')
+        if placa:
+            try:
+                veiculo = Veiculo.objects.get(placa=placa.upper())
+                return Response(VeiculoSerializer(veiculo).data)
+            except Veiculo.DoesNotExist:
+                return Response(
+                    {'encontrado': False, 'mensagem': 'Veículo não cadastrado.'},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+        veiculos = Veiculo.objects.all()
+        return Response(VeiculoSerializer(veiculos, many=True).data)
+
+    def post(self, request):
+        placa = request.data.get('placa')
+        if not placa:
+            return Response(
+                {'error': 'Placa é obrigatória.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        if Veiculo.objects.filter(placa=placa.upper()).exists():
+            return Response(
+                {'error': 'Veículo já cadastrado.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        serializer = VeiculoSerializer(data={
+            **request.data,
+            'placa': placa.upper()
+        })
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class VeiculoDetailView(APIView):
+    def get(self, request, pk):
+        try:
+            veiculo = Veiculo.objects.get(pk=pk)
+            return Response(VeiculoSerializer(veiculo).data)
+        except Veiculo.DoesNotExist:
+            return Response({'error': 'Não encontrado.'}, status=status.HTTP_404_NOT_FOUND)
+
+    def put(self, request, pk):
+        try:
+            veiculo = Veiculo.objects.get(pk=pk)
+        except Veiculo.DoesNotExist:
+            return Response({'error': 'Não encontrado.'}, status=status.HTTP_404_NOT_FOUND)
+        serializer = VeiculoSerializer(veiculo, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def delete(self, request, pk):
+        try:
+            veiculo = Veiculo.objects.get(pk=pk)
+            veiculo.delete()
+            return Response({'mensagem': 'Veículo removido.'}, status=status.HTTP_204_NO_CONTENT)
+        except Veiculo.DoesNotExist:
+            return Response({'error': 'Não encontrado.'}, status=status.HTTP_404_NOT_FOUND)
 
 
 class RegisterEntryView(APIView):
@@ -36,6 +104,13 @@ class RegisterEntryView(APIView):
         except Operador.DoesNotExist:
             pass
 
+        veiculo = None
+        if plate:
+            try:
+                veiculo = Veiculo.objects.get(placa=plate.upper())
+            except Veiculo.DoesNotExist:
+                pass
+
         entry_time = timezone.now()
         if entrada:
             parsed = parse_datetime(entrada)
@@ -47,6 +122,7 @@ class RegisterEntryView(APIView):
             foto=foto,
             entry_time=entry_time,
             operador=operador,
+            veiculo=veiculo,
         )
 
         return Response(
@@ -101,7 +177,6 @@ class RegisterExitView(APIView):
 class HistoricoView(APIView):
     def get(self, request):
         queryset = ParkingRecord.objects.all()
-
         plate = request.query_params.get('placa')
         entry_date = request.query_params.get('entrada')
         exit_date = request.query_params.get('saida')
@@ -113,8 +188,7 @@ class HistoricoView(APIView):
         if exit_date:
             queryset = queryset.filter(exit_time__date=exit_date)
 
-        serializer = HistoricoSerializer(queryset, many=True)
-        return Response(serializer.data)
+        return Response(HistoricoSerializer(queryset, many=True).data)
 
 
 class DashboardView(APIView):
